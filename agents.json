@@ -1,0 +1,67 @@
+{
+  "workers": {
+    "deepseek-harness": {
+      "type": "dsh-headless",
+      "description": "DeepSeek Harness (dsh headless) — supports reverse-proxied plugin models via cordis.patch.yml and reasoningEffort levels.",
+      "command": "dsh",
+      "fallbackCommands": [
+        "D:\\Program Files\\deepseekHarness\\resources\\runtime\\cli\\bin\\dsh.cmd",
+        "C:\\Program Files\\deepseekHarness\\resources\\runtime\\cli\\bin\\dsh.cmd"
+      ],
+      "dshProfileDirs": [
+        "~/.dsh/profiles/headless/cordis.patch.yml",
+        "~/.dsh/profiles/web/cordis.patch.yml"
+      ],
+      "defaultProvider": "workbuddy-global",
+      "defaultModel": "deepseek-v4.1-flash",
+      "defaultEffort": "medium",
+      "effortPresets": {
+        "low": {
+          "reasoningEffort": "low",
+          "permissionMode": "workspace-write",
+          "approvalPolicy": "never"
+        },
+        "medium": {
+          "reasoningEffort": "medium",
+          "permissionMode": "workspace-write",
+          "approvalPolicy": "never"
+        },
+        "high": {
+          "reasoningEffort": "high",
+          "permissionMode": "workspace-write",
+          "approvalPolicy": "never"
+        },
+        "max": {
+          "reasoningEffort": "max",
+          "permissionMode": "workspace-write",
+          "approvalPolicy": "never"
+        }
+      }
+    },
+    "workbuddy": {
+      "type": "codebuddy-cli",
+      "description": "WorkBuddy Code CLI (codebuddy -p) — supports --model selection, --max-turns effort control, and session resume.",
+      "command": "codebuddy",
+      "defaultModel": "",
+      "defaultEffort": "medium",
+      "effortPresets": {
+        "low": {
+          "maxTurns": 4,
+          "permissionMode": "auto"
+        },
+        "medium": {
+          "maxTurns": 12,
+          "permissionMode": "auto"
+        },
+        "high": {
+          "maxTurns": 24,
+          "permissionMode": "auto"
+        },
+        "max": {
+          "maxTurns": 40,
+          "permissionMode": "auto"
+        }
+      }
+    }
+  }
+}

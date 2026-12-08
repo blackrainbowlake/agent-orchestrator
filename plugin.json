@@ -1,0 +1,17 @@
+{
+  "name": "agent-orchestrator",
+  "displayName": "Agent Orchestrator",
+  "version": "1.0.0",
+  "description": "Orchestrate DeepSeek Harness, WorkBuddy (CodeBuddy CLI), and extensible external agents with per-task model & effort selection and verification gates.",
+  "author": {
+    "name": "blackrainbowlake",
+    "url": "https://github.com/blackrainbowlake"
+  },
+  "homepage": "https://github.com/blackrainbowlake/agent-orchestrator",
+  "repository": "https://github.com/blackrainbowlake/agent-orchestrator",
+  "suggestedPrompts": [
+    "列出当前可用的外部 Agent、反代模型和强度档位",
+    "按总控编排模式拆解当前需求，制定计划并分派给 DeepSeek Harness 与 WorkBuddy 执行",
+    "验收外部 Agent 的修改结果，检查 diff 与测试是否通过"
+  ]
+}

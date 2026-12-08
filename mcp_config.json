@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "orchestrator": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/server/mcp-server.mjs"
+      ],
+      "tools": {
+        "list_workers": {
+          "eager": true
+        },
+        "dispatch_task": {
+          "eager": true
+        }
+      }
+    }
+  }
+}

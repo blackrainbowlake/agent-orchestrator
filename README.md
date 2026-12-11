@@ -4,6 +4,8 @@ An Antigravity plugin that turns **Antigravity** into a **Tech Lead / Orchestrat
 
 ## Features
 
+- **Interactive MCP App Panel** (`ui/panel.html`): openable from Antigravity's **left sidebar** (`Agent Orchestrator`) or **side pane "+" menu** — shows all available external agents, resolved CLI paths, reverse-proxied models, one-click **快速检测 (0 Token)** & **实弹连通测试** buttons, and active background tasks.
+- **Timeout-safe async task execution**: `dispatch_task` waits up to `waitSeconds` (default `45s`, max `120s`) and smoothly transitions long-running tasks to background tracking (`get_task_status` / `cancel_task`), preventing Antigravity MCP call timeouts.
 - **Zero-dependency local MCP Server** (`server/mcp-server.mjs`): supports both `Content-Length` and NDJSON stdio framing.
 - **Dynamic model discovery**: automatically scans `~/.dsh/profiles/headless/cordis.patch.yml` and `~/.dsh/profiles/web/cordis.patch.yml` to discover reverse-proxied providers and models.
 - **Unified effort presets**: maps `low`, `medium`, `high`, and `max` to each worker's native parameters (`reasoningEffort` for `dsh`, `--max-turns` for `codebuddy`, with automatic fallback if a model doesn't support `reasoningEffort`).
@@ -34,8 +36,12 @@ Then enable **Agent Orchestrator** in Antigravity (**Customizations → Installe
 
 ## MCP Tools
 
-- `list_workers`: Lists registered workers (`deepseek-harness`, `workbuddy`), discovered reverse-proxied models, and supported effort levels (`low`, `medium`, `high`, `max`).
-- `dispatch_task`: Dispatches a task to a worker with `{ worker, task, cwd?, model?, effort?, sessionId? }` and returns structured output + `sessionId` for follow-up/rework.
+- `open_orchestrator_panel`: Opens the interactive Agent Orchestrator UI panel (also available in the left sidebar & side pane `+` menu).
+- `list_workers`: Lists registered workers (`deepseek-harness`, `workbuddy`), CLI availability, discovered reverse-proxied models, and supported effort levels (`low`, `medium`, `high`, `max`).
+- `test_worker`: Tests a worker with `mode: "quick"` (0 tokens, CLI/version/profile check) or `mode: "live"` (minimal token ping).
+- `dispatch_task`: Dispatches a task with `{ worker, task, cwd?, model?, effort?, sessionId?, waitSeconds? }`. Returns final output if finished within `waitSeconds`, or `{ status: "running", taskId }` for background polling.
+- `get_task_status`: Polls/waits on a background `taskId` until completion.
+- `cancel_task`: Cancels a running background `taskId`.
 
 ## Adding Custom Agents
 

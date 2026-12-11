@@ -5,11 +5,24 @@
       "args": [
         "${PLUGIN_ROOT}/server/mcp-server.mjs"
       ],
+      "timeoutSeconds": 600,
       "tools": {
+        "open_orchestrator_panel": {
+          "eager": true
+        },
         "list_workers": {
           "eager": true
         },
+        "test_worker": {
+          "eager": true
+        },
         "dispatch_task": {
+          "eager": true
+        },
+        "get_task_status": {
+          "eager": true
+        },
+        "cancel_task": {
           "eager": true
         }
       }

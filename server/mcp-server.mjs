@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -147,6 +147,56 @@ function discoverDshModels(patchPaths = []) {
     formattedProviders[k] = Array.from(set);
   }
   return { defaultConfig, providers: formattedProviders };
+}
+
+function discoverCodebuddyModels() {
+  const models = new Set();
+  let defaultModel = '';
+
+  const settingsPath = expandHome('~/.codebuddy/settings.json');
+  if (existsSync(settingsPath)) {
+    try {
+      const s = JSON.parse(readFileSync(settingsPath, 'utf8'));
+      if (typeof s.model === 'string' && s.model.trim()) {
+        defaultModel = s.model.trim();
+        models.add(defaultModel);
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  const storageDir = expandHome('~/.codebuddy/local_storage');
+  if (existsSync(storageDir)) {
+    try {
+      const files = readdirSync(storageDir).filter((f) => f.endsWith('.info'));
+      for (const file of files) {
+        try {
+          const raw = readFileSync(join(storageDir, file), 'utf8');
+          if (!raw.includes('"models"')) continue;
+          const parsed = JSON.parse(raw);
+          const entries = Array.isArray(parsed) ? parsed : [parsed];
+          for (const entry of entries) {
+            const agents = entry?.data?.agents;
+            if (!Array.isArray(agents)) continue;
+            for (const ag of agents) {
+              if (Array.isArray(ag?.models)) {
+                for (const m of ag.models) {
+                  if (typeof m === 'string' && m.trim()) models.add(m.trim());
+                }
+              }
+            }
+          }
+        } catch {
+          // ignore non-json or unrelated cache entries
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  return { defaultModel, models: Array.from(models) };
 }
 
 function spawnManagedProcess({ command, args, cwd, stdinText, timeoutMs = 1800000 }) {
@@ -299,6 +349,14 @@ function getWorkersSnapshot() {
       info.defaultProvider = worker.defaultProvider || discovered.defaultConfig?.provider;
       info.discoveredProviders = discovered.providers;
       info.note = 'Pass model as "provider/model" or just "model" (auto-matched against discoveredProviders).';
+    } else if (worker.type === 'codebuddy-cli') {
+      const discovered = discoverCodebuddyModels();
+      if (!worker.defaultModel && discovered.defaultModel) {
+        info.defaultModel = discovered.defaultModel;
+      }
+      if (discovered.models.length) {
+        info.discoveredModels = discovered.models;
+      }
     }
     result[id] = info;
   }
